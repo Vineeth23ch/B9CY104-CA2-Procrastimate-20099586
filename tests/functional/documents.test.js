@@ -86,6 +86,15 @@ test('the packing preview and collection note serve their ordinary purposes', as
   assert.match(guides.text, /href="\/guides\/collection-note\?name=Maya%20Farrell"/);
 });
 
+test('packing preview escapes reflected HTML markup', async () => {
+  const payload = '<script>CA2-procrastimate-20099586</script>';
+  const response = await agent.get('/packing/preview').query({ name: payload });
+
+  assert.equal(response.status, 200);
+  assert.doesNotMatch(response.text, /<script>/i);
+  assert.match(response.text, /&lt;script&gt;CA2-procrastimate-20099586&lt;\/script&gt;/);
+});
+
 test('a packing name that is not supplied is refused', async () => {
   assert.equal((await agent.get('/packing/preview')).status, 400);
   assert.equal((await agent.get('/guides/collection-note')).status, 400);
