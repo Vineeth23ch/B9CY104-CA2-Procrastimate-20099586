@@ -118,8 +118,7 @@ export function createReservationsRouter({ db }) {
       return res.redirect('/reservations/' + req.params.id);
     });
 
-  router.get('/api/reservations/:id', requireAuth, (req, res) => {
-    if (readId(req.params.id) === null) return res.status(400).json({ error: 'Not found' });
+  router.get('/api/reservations/:id', requireAuth, requireBookingId, requireOwnerOrCoordinator(db), (req, res) => {
     const row = db.prepare('SELECT id, owner_id, sku, start_date, end_date, status, delivery_note FROM reservations WHERE id = ?')
       .get(req.params.id);
     if (!row) return res.status(404).json({ error: 'Not found' });

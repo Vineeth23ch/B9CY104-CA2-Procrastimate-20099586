@@ -139,6 +139,21 @@ test('another account cannot open or cancel a booking it does not own', async ()
   assert.match(ownerView.text, /booked/);
 });
 
+test('the reservation API enforces owner and coordinator access', async () => {
+  const maya = await signedIn(ACCOUNTS.maya);
+  const own = await maya.get('/api/reservations/101');
+  assert.equal(own.status, 200);
+  assert.equal(own.body.ownerId, 1);
+
+  const other = await maya.get('/api/reservations/201');
+  assert.equal(other.status, 403);
+
+  const ruth = await signedIn(ACCOUNTS.ruth);
+  const coordinator = await ruth.get('/api/reservations/201');
+  assert.equal(coordinator.status, 200);
+  assert.equal(coordinator.body.ownerId, 2);
+});
+
 test('the booking record carries the documented fields', async () => {
   const maya = await signedIn(ACCOUNTS.maya);
   const response = await maya.get('/api/reservations/101');
