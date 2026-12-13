@@ -41,6 +41,15 @@ export function createApp({ dbPath, dataDir, sessionStore, clock = () => Date.no
   app.locals.formatDates = formatDates;
   app.locals.formatReference = formatReference;
 
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.set('Content-Security-Policy', "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.set('X-Frame-Options', 'DENY');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
   app.use(express.static(path.join(appDir, 'public')));
   app.use(express.urlencoded({ extended: false, limit: '16kb' }));
   app.use(express.json({ limit: '16kb' }));

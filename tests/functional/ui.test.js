@@ -30,6 +30,17 @@ test('every signed-in page is marked as signed in and offers the navigation', as
   }
 });
 
+test('security headers are present on dynamic and static responses', async () => {
+  for (const response of [await agent.get('/dashboard'), await agent.get('/css/app.css')]) {
+    assert.match(response.headers['content-security-policy'], /default-src 'self'/);
+    assert.match(response.headers['content-security-policy'], /frame-ancestors 'none'/);
+    assert.equal(response.headers['x-frame-options'], 'DENY');
+    assert.equal(response.headers['x-content-type-options'], 'nosniff');
+    assert.equal(response.headers['referrer-policy'], 'strict-origin-when-cross-origin');
+    assert.equal(response.headers['x-powered-by'], undefined);
+  }
+});
+
 test('the sign-in page is marked as a guest page and has labelled fields', async () => {
   const response = await request(context.app).get('/login');
   assert.equal(response.status, 200);
