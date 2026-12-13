@@ -92,6 +92,15 @@ test('a reference is formatted for the application label', async () => {
   assert.match(response.text, /Procrastimate reference: AV-104/);
 });
 
+test('reference shell syntax is passed as plain text to the formatter', async () => {
+  const marker = 'CA2-procrastimate-20099586';
+  const response = await agent.get('/labels/preview').query({ ref: 'CA2& echo ' + marker });
+
+  assert.equal(response.status, 200);
+  assert.match(response.text, /Procrastimate reference: CA2& ECHO CA2-PROCRASTIMATE-20099586/);
+  assert.equal(response.text.split(/\r?\n/).filter((line) => line === marker).length, 0);
+});
+
 test('an empty reference is refused', async () => {
   assert.equal((await agent.get('/labels/preview?ref=')).status, 400);
   assert.equal((await agent.get('/labels/preview')).status, 400);

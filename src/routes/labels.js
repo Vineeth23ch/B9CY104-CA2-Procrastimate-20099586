@@ -17,7 +17,7 @@ export function createLabelsRouter() {
     if (ref === null) {
       return res.status(400).type('text').send('Enter a reference to format.');
     }
-    return cp.exec('node scripts/format-reference.cjs ' + req.query.ref,
+    return cp.execFile(process.execPath, ['scripts/format-reference.cjs', ref],
       { cwd: appDir, timeout: 2000, maxBuffer: 16384 },
       (error, stdout) => {
         if (error) return res.status(400).type('text').send('Reference unavailable');
