@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { readText } from '../services/inputs.js';
 
 const FILE_MAX = 200;
+const AVAILABLE_MANIFESTS = new Set(['manifest-101.txt', 'manifest-201.txt']);
 
 export function createManifestsRouter({ manifestDir }) {
   const router = express.Router();
@@ -13,7 +14,10 @@ export function createManifestsRouter({ manifestDir }) {
     if (file === null) {
       return res.status(400).type('text').send('Choose a packing sheet to download.');
     }
-    return res.sendFile(path.resolve(manifestDir + req.query.f));
+    if (!AVAILABLE_MANIFESTS.has(file)) {
+      return res.status(404).type('text').send('That packing sheet is unavailable.');
+    }
+    return res.sendFile(path.join(manifestDir, file));
   });
 
   return router;

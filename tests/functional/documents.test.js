@@ -32,6 +32,11 @@ test('a packing sheet that does not exist is reported as unavailable', async () 
   assert.equal(response.status, 404);
 });
 
+test('manifest traversal is refused', async () => {
+  const response = await agent.get('/manifests/download').query({ f: '../procrastimate.sqlite' });
+  assert.equal(response.status, 404);
+});
+
 test('a packing sheet name that is not supplied is refused', async () => {
   const response = await agent.get('/manifests/download');
   assert.equal(response.status, 400);
